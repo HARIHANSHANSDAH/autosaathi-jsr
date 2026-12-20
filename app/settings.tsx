@@ -15,7 +15,7 @@ import {
 import { useTheme } from '../components/ThemeContext';
 
 export default function SettingsScreen() {
-  const { darkMode, setDarkMode, theme } = useTheme();
+  const { darkMode, setDarkMode, christmasMode, setChristmasMode, theme } = useTheme();
   
   // Google Form Links
   const rBug = "https://docs.google.com/forms/d/e/1FAIpQLSdjVHw7qUnGvPsojDJpEGLGRTpaLmG6PqvHjnFfgjhPDfmVNQ/viewform";
@@ -117,6 +117,26 @@ export default function SettingsScreen() {
               onValueChange={setDarkMode}
               trackColor={{ false: '#e0e0e0', true: '#1B8C5E' }}
               thumbColor={darkMode ? '#FFD166' : '#e9e1e1'}
+            />
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+
+          <View style={styles.row}>
+            <View style={[styles.rowIcon, { backgroundColor: darkMode ? '#2c2c2c' : '#fdecea' }]}>
+              <Text style={styles.rowEmoji}>🎄</Text>
+            </View>
+            <View style={styles.rowContent}>
+              <Text style={[styles.rowTitle, { color: theme.text }]}>Christmas Winter Theme</Text>
+              <Text style={[styles.rowSub, { color: theme.subText }]}>
+                {christmasMode ? 'Festive snowfall & holiday UI is ON' : 'Classic theme is ON'}
+              </Text>
+            </View>
+            <Switch
+              value={christmasMode}
+              onValueChange={setChristmasMode}
+              trackColor={{ false: '#e0e0e0', true: '#9E131B' }}
+              thumbColor={christmasMode ? '#FFD166' : '#e9e1e1'}
             />
           </View>
         </View>

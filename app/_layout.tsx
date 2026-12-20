@@ -2,7 +2,9 @@ import { Tabs } from 'expo-router';
 import Head from 'expo-router/head';
 import { useState } from 'react';
 
-import { Linking, Modal, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
+import { Linking, Modal, StyleSheet, Text, TouchableOpacity, Vibration, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FestiveTabIcon, OrnamentBauble } from '../components/christmas/ChristmasDecor';
 import { ThemeProvider, useTheme } from '../components/ThemeContext';
 
 
@@ -77,16 +79,19 @@ function SOSModal({ visible, onClose }: { visible: boolean; onClose: () => void 
 
 function CustomTabBar({ state, descriptors, navigation }: any) {
   const [sosVisible, setSosVisible] = useState(false);
-  const { theme, darkMode } = useTheme();
+  const { theme, christmasMode } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 400;
 
   const handleSOS = () => {
     Vibration.vibrate([0, 200, 100, 200]);
     setSosVisible(true);
   };
 
-  const tabs = [
-    { name: 'index',    label: 'Home',    emoji: '🏠' },
-    { name: 'routes',   label: 'Routes',  emoji: '🗺️'  },
+  const tabs: { name: 'index' | 'routes' | 'settings'; label: string; emoji: string }[] = [
+    { name: 'index',    label: 'Home',     emoji: '🏠' },
+    { name: 'routes',   label: 'Routes',   emoji: '🗺️'  },
     { name: 'settings', label: 'Settings', emoji: '⚙️'  },
   ];
 
@@ -94,7 +99,17 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
     <>
       <SOSModal visible={sosVisible} onClose={() => setSosVisible(false)} />
 
-      <View style={[bar.container, { backgroundColor: theme.cardBg, borderTopColor: theme.border }]}>
+      <View
+        style={[
+          bar.container,
+          {
+            backgroundColor: theme.cardBg,
+            borderTopColor: theme.border,
+            paddingBottom: Math.max(insets.bottom, 12),
+            paddingHorizontal: isCompact ? 6 : 10,
+          },
+        ]}
+      >
         {tabs.map((tab, index) => {
           const isFocused = state.index === index;
           return (
@@ -103,7 +118,11 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
               style={bar.tab}
               onPress={() => navigation.navigate(tab.name)}
             >
-              <Text style={bar.tabEmoji}>{tab.emoji}</Text>
+              {christmasMode ? (
+                <FestiveTabIcon name={tab.name} focused={isFocused} />
+              ) : (
+                <Text style={bar.tabEmoji}>{tab.emoji}</Text>
+              )}
               <Text style={[
                 bar.tabLabel, 
                 { color: theme.subText }, 
@@ -116,12 +135,22 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
           );
         })}
 
-        <TouchableOpacity 
-          style={[bar.sosBtn, { borderColor: theme.cardBg }]} 
-          onPress={handleSOS}
-        >
-          <Text style={bar.sosEmoji}>🆘</Text>
-        </TouchableOpacity>
+        {christmasMode ? (
+          <TouchableOpacity
+            style={[bar.sosOrnamentBtn, isCompact && { width: 54, height: 58, marginBottom: 14 }]}
+            onPress={handleSOS}
+            accessibilityLabel="Emergency SOS"
+          >
+            <OrnamentBauble size={isCompact ? 50 : 56} label="SOS" showSnowCap glow />
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity 
+            style={[bar.sosBtn, { borderColor: theme.cardBg }]} 
+            onPress={handleSOS}
+          >
+            <Text style={bar.sosEmoji}>🆘</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </>
   );
@@ -232,6 +261,13 @@ const bar = StyleSheet.create({
   },
   sosEmoji: {
     fontSize: 20,
+  },
+  sosOrnamentBtn: {
+    width: 60,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
   },
 });
 
