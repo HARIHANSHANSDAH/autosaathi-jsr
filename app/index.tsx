@@ -6,8 +6,8 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
   useWindowDimensions,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -227,9 +227,8 @@ export default function HomeScreen() {
               {/* FROM */}
               <View
                 style={[
-                  styles.searchField,
-                  isMobile && styles.searchFieldMobile,
-                  { zIndex: fromSuggestions.length > 0 ? 2000 : 20, elevation: fromSuggestions.length > 0 ? 2000 : 20 },
+                  isMobile ? styles.searchFieldMobile : styles.searchFieldDesktop,
+                  { zIndex: fromSuggestions.length > 0 ? 3000 : 20, elevation: fromSuggestions.length > 0 ? 3000 : 20 },
                 ]}
               >
                 <Text style={[styles.searchLabel, darkMode && { color: '#9AB0C6' }]}>
@@ -306,19 +305,13 @@ export default function HomeScreen() {
                     {isMobile ? '⇅' : '→'}
                   </Text>
                 </TouchableOpacity>
-                {christmasMode && (
-                  <View style={styles.swapHolly} pointerEvents="none">
-                    <HollySprig size={19} />
-                  </View>
-                )}
               </View>
 
               {/* TO */}
               <View
                 style={[
-                  styles.searchField,
-                  isMobile && styles.searchFieldMobile,
-                  { zIndex: toSuggestions.length > 0 ? 2000 : 10, elevation: toSuggestions.length > 0 ? 2000 : 10 },
+                  isMobile ? styles.searchFieldMobile : styles.searchFieldDesktop,
+                  { zIndex: toSuggestions.length > 0 ? 3000 : 10, elevation: toSuggestions.length > 0 ? 3000 : 10 },
                 ]}
               >
                 <Text style={[styles.searchLabel, darkMode && { color: '#9AB0C6' }]}>
@@ -694,15 +687,15 @@ const styles = StyleSheet.create({
   searchRowMobile: {
     flexDirection: 'column',
     alignItems: 'stretch',
-    gap: 8,
+    gap: 10,
   },
-  searchField: {
+  searchFieldDesktop: {
     flex: 1,
     position: 'relative',
   },
   searchFieldMobile: {
-    flex: 0,
     width: '100%',
+    position: 'relative',
   },
   searchLabel: {
     fontSize: 10,
@@ -733,7 +726,6 @@ const styles = StyleSheet.create({
   swapWrapperMobile: {
     alignSelf: 'center',
     marginVertical: 2,
-    marginBottom: 2,
   },
   swapBtn: {
     width: 38,
@@ -752,11 +744,6 @@ const styles = StyleSheet.create({
     color: '#1B8C5E',
     fontSize: 16,
     fontWeight: '700',
-  },
-  swapHolly: {
-    position: 'absolute',
-    bottom: -9,
-    zIndex: 4,
   },
   suggestions: {
     position: 'absolute',

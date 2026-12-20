@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutChangeEvent, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, LayoutChangeEvent, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, {
   Circle,
   Defs,
@@ -239,30 +239,77 @@ export function OrnamentBauble({
 }
 
 /**
- * Animated falling snow overlay for the hero banner.
+ * Seamless infinite-loop falling snow layer using two stacked tiles.
  */
-function FallingSnowLayer({ width }: { width: number }) {
+function SnowTile({ vw, height, variant }: { vw: number; height: number; variant: 1 | 2 }) {
+  if (variant === 1) {
+    return (
+      <Svg width="100%" height={height} viewBox={`0 0 ${vw} ${height}`}>
+        <Circle cx={vw * 0.08} cy={height * 0.1} r="2.1" fill="#FFF" opacity={0.8} />
+        <Circle cx={vw * 0.22} cy={height * 0.26} r="1.6" fill="#FFF" opacity={0.7} />
+        <Circle cx={vw * 0.41} cy={height * 0.14} r="2.2" fill="#FFF" opacity={0.85} />
+        <Circle cx={vw * 0.59} cy={height * 0.32} r="1.7" fill="#FFF" opacity={0.7} />
+        <Circle cx={vw * 0.77} cy={height * 0.16} r="2.1" fill="#FFF" opacity={0.8} />
+        <Circle cx={vw * 0.92} cy={height * 0.38} r="1.8" fill="#FFF" opacity={0.65} />
+        <Circle cx={vw * 0.14} cy={height * 0.68} r="1.8" fill="#FFF" opacity={0.75} />
+        <Circle cx={vw * 0.66} cy={height * 0.82} r="2" fill="#FFF" opacity={0.7} />
+        <Snowflake x={vw * 0.17} y={height * 0.45} size={12} opacity={0.6} />
+        <Snowflake x={vw * 0.52} y={height * 0.54} size={14} opacity={0.55} />
+        <Snowflake x={vw * 0.85} y={height * 0.58} size={12} opacity={0.6} />
+        <Snowflake x={vw * 0.33} y={height * 0.84} size={11} opacity={0.5} />
+      </Svg>
+    );
+  }
+  return (
+    <Svg width="100%" height={height} viewBox={`0 0 ${vw} ${height}`}>
+      <Circle cx={vw * 0.13} cy={height * 0.2} r="1.5" fill="#FFF" opacity={0.6} />
+      <Circle cx={vw * 0.31} cy={height * 0.42} r="2" fill="#FFF" opacity={0.65} />
+      <Circle cx={vw * 0.48} cy={height * 0.75} r="1.6" fill="#FFF" opacity={0.6} />
+      <Circle cx={vw * 0.7} cy={height * 0.24} r="1.7" fill="#FFF" opacity={0.65} />
+      <Circle cx={vw * 0.88} cy={height * 0.12} r="2.2" fill="#FFF" opacity={0.75} />
+      <Circle cx={vw * 0.81} cy={height * 0.78} r="1.5" fill="#FFF" opacity={0.6} />
+      <Snowflake x={vw * 0.37} y={height * 0.16} size={10} opacity={0.5} />
+      <Snowflake x={vw * 0.72} y={height * 0.46} size={14} opacity={0.5} />
+      <Snowflake x={vw * 0.1} y={height * 0.78} size={11} opacity={0.45} />
+    </Svg>
+  );
+}
+
+/**
+ * Animated falling snow overlay that loops seamlessly and infinitely.
+ */
+export function FallingSnowLayer({ width, height = 240 }: { width: number; height?: number }) {
   const anim1 = useRef(new Animated.Value(0)).current;
   const anim2 = useRef(new Animated.Value(0)).current;
   const vw = Math.max(width, 320);
+  const tileHeight = Math.max(height, 220);
 
   useEffect(() => {
+    const nativeDriver = Platform.OS !== 'web';
+    anim1.setValue(0);
+    anim2.setValue(0);
+
     const loop1 = Animated.loop(
       Animated.timing(anim1, {
         toValue: 1,
-        duration: 7500,
+        duration: 7000,
         easing: Easing.linear,
-        useNativeDriver: true,
-      })
+        useNativeDriver: nativeDriver,
+        isInteraction: false,
+      }),
+      { iterations: -1, resetBeforeIteration: true }
     );
     const loop2 = Animated.loop(
       Animated.timing(anim2, {
         toValue: 1,
         duration: 10500,
         easing: Easing.linear,
-        useNativeDriver: true,
-      })
+        useNativeDriver: nativeDriver,
+        isInteraction: false,
+      }),
+      { iterations: -1, resetBeforeIteration: true }
     );
+
     loop1.start();
     loop2.start();
     return () => {
@@ -271,33 +318,39 @@ function FallingSnowLayer({ width }: { width: number }) {
     };
   }, [anim1, anim2]);
 
-  const translateY1 = anim1.interpolate({ inputRange: [0, 1], outputRange: [-18, 220] });
-  const translateY2 = anim2.interpolate({ inputRange: [0, 1], outputRange: [-30, 220] });
+  const translateY1 = anim1.interpolate({ inputRange: [0, 1], outputRange: [0, tileHeight] });
+  const translateY2 = anim2.interpolate({ inputRange: [0, 1], outputRange: [0, tileHeight] });
 
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: translateY1 }] }]}>
-        <Svg width="100%" height="230" viewBox={`0 0 ${vw} 230`}>
-          <Circle cx={vw * 0.09} cy="18" r="2" fill="#FFF" opacity={0.75} />
-          <Circle cx={vw * 0.24} cy="52" r="1.5" fill="#FFF" opacity={0.65} />
-          <Circle cx={vw * 0.42} cy="24" r="2.2" fill="#FFF" opacity={0.8} />
-          <Circle cx={vw * 0.61} cy="60" r="1.6" fill="#FFF" opacity={0.7} />
-          <Circle cx={vw * 0.78} cy="30" r="2.1" fill="#FFF" opacity={0.75} />
-          <Circle cx={vw * 0.93} cy="70" r="1.8" fill="#FFF" opacity={0.6} />
-          <Snowflake x={vw * 0.16} y={100} size={11} opacity={0.55} />
-          <Snowflake x={vw * 0.52} y={118} size={13} opacity={0.5} />
-          <Snowflake x={vw * 0.85} y={110} size={12} opacity={0.55} />
-        </Svg>
+      {/* Fast foreground snow stream (2 seamless tiles) */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          top: -tileHeight,
+          left: 0,
+          right: 0,
+          height: tileHeight * 2,
+          transform: [{ translateY: translateY1 }],
+        }}
+      >
+        <SnowTile vw={vw} height={tileHeight} variant={1} />
+        <SnowTile vw={vw} height={tileHeight} variant={1} />
       </Animated.View>
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: translateY2 }] }]}>
-        <Svg width="100%" height="230" viewBox={`0 0 ${vw} 230`}>
-          <Circle cx={vw * 0.14} cy="40" r="1.4" fill="#FFF" opacity={0.55} />
-          <Circle cx={vw * 0.33} cy="78" r="2" fill="#FFF" opacity={0.6} />
-          <Circle cx={vw * 0.7} cy="44" r="1.5" fill="#FFF" opacity={0.65} />
-          <Circle cx={vw * 0.89} cy="22" r="2.2" fill="#FFF" opacity={0.7} />
-          <Snowflake x={vw * 0.37} y={32} size={10} opacity={0.45} />
-          <Snowflake x={vw * 0.72} y={90} size={14} opacity={0.45} />
-        </Svg>
+
+      {/* Slower background snow stream (2 seamless tiles) */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          top: -tileHeight,
+          left: 0,
+          right: 0,
+          height: tileHeight * 2,
+          transform: [{ translateY: translateY2 }],
+        }}
+      >
+        <SnowTile vw={vw} height={tileHeight} variant={2} />
+        <SnowTile vw={vw} height={tileHeight} variant={2} />
       </Animated.View>
     </View>
   );
